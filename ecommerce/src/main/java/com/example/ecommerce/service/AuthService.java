@@ -3,6 +3,8 @@ package com.example.ecommerce.service;
 import com.example.ecommerce.dto.AuthResponse;
 import com.example.ecommerce.dto.LoginRequest;
 import com.example.ecommerce.dto.RegisterRequest;
+import com.example.ecommerce.exception.EmailAlreadyRegisteredException;
+import com.example.ecommerce.exception.InvalidCredentialsException;
 import com.example.ecommerce.model.Customer;
 import com.example.ecommerce.repository.CustomerRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -21,7 +23,7 @@ public class AuthService {
 
     public AuthResponse register(RegisterRequest request) {
         if (customerRepository.existsByEmail(request.getEmail())) {
-            throw new IllegalArgumentException("Email is already registered");
+            throw new EmailAlreadyRegisteredException("Email is already registered");
         }
 
         Customer customer = new Customer();
@@ -49,10 +51,10 @@ public class AuthService {
 
     public AuthResponse login(LoginRequest request) {
         Customer customer = customerRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new IllegalArgumentException("Invalid email or password"));
+                .orElseThrow(() -> new InvalidCredentialsException("Invalid email or password"));
 
         if (customer.getPassword() == null || !passwordEncoder.matches(request.getPassword(), customer.getPassword())) {
-            throw new IllegalArgumentException("Invalid email or password");
+            throw new InvalidCredentialsException("Invalid email or password");
         }
 
         return new AuthResponse(
@@ -63,4 +65,3 @@ public class AuthService {
         );
     }
 }
-

@@ -3,6 +3,9 @@ package com.example.ecommerce.service;
 import com.example.ecommerce.exception.ResourceNotFoundException;
 import com.example.ecommerce.model.Customer;
 import com.example.ecommerce.repository.CustomerRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -18,6 +21,11 @@ public class CustomerService {
 
     public List<Customer> getAllCustomers() {
         return customerRepository.findAll();
+    }
+
+    public Page<Customer> getCustomersPage(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return customerRepository.findAll(pageable);
     }
 
     public Customer getCustomerById(Long id) {
@@ -50,4 +58,3 @@ public class CustomerService {
         customerRepository.delete(existing);
     }
 }
-
